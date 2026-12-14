@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import backend_engineering_lab.common.response.RestResponse;
 import backend_engineering_lab.task.dto.CreateTaskRequest;
+import backend_engineering_lab.task.dto.TaskResponse;
 import backend_engineering_lab.task.dto.UpdateTaskRequest;
-import backend_engineering_lab.task.entity.Task;
 import backend_engineering_lab.task.service.TaskService;
 import jakarta.validation.Valid;
 
@@ -31,10 +31,10 @@ public class TaskController {
 	}
 
 	@PostMapping
-	public ResponseEntity<RestResponse<Task>> create(@Valid @RequestBody CreateTaskRequest request) {
-		Task saved = taskService.createTask(request);
+	public ResponseEntity<RestResponse<TaskResponse>> create(@Valid @RequestBody CreateTaskRequest request) {
+		TaskResponse saved = taskService.createTask(request);
 
-		RestResponse<Task> res = new RestResponse<>();
+		RestResponse<TaskResponse> res = new RestResponse<>();
 		res.setStatusCode(HttpStatus.CREATED.value());
 		res.setError(null);
 		res.setMessage("Tạo Task thành công");
@@ -44,10 +44,10 @@ public class TaskController {
 	}
 
 	@GetMapping
-	public ResponseEntity<RestResponse<List<Task>>> getAll() {
-		List<Task> tasks = taskService.getAllTasks();
+	public ResponseEntity<RestResponse<List<TaskResponse>>> getAll() {
+		List<TaskResponse> tasks = taskService.getAllTasks();
 
-		RestResponse<List<Task>> res = new RestResponse<>();
+		RestResponse<List<TaskResponse>> res = new RestResponse<>();
 		res.setStatusCode(HttpStatus.OK.value());
 		res.setError(null);
 		res.setMessage("Lấy danh sách Task thành công");
@@ -57,10 +57,10 @@ public class TaskController {
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<RestResponse<Task>> getById(@PathVariable Long id) {
-		Task task = taskService.getTaskById(id);
+	public ResponseEntity<RestResponse<TaskResponse>> getById(@PathVariable Long id) {
+		TaskResponse task = taskService.getTaskById(id);
 
-		RestResponse<Task> res = new RestResponse<>();
+		RestResponse<TaskResponse> res = new RestResponse<>();
 		res.setStatusCode(HttpStatus.OK.value());
 		res.setError(null);
 		res.setMessage("Lấy thông tin Task thành công");
@@ -70,11 +70,11 @@ public class TaskController {
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<RestResponse<Task>> update(@PathVariable Long id,
+	public ResponseEntity<RestResponse<TaskResponse>> update(@PathVariable Long id,
 			@Valid @RequestBody UpdateTaskRequest request) {
-		Task updated = taskService.updateTask(id, request);
+		TaskResponse updated = taskService.updateTask(id, request);
 
-		RestResponse<Task> res = new RestResponse<>();
+		RestResponse<TaskResponse> res = new RestResponse<>();
 		res.setStatusCode(HttpStatus.OK.value());
 		res.setError(null);
 		res.setMessage("Cập nhật Task thành công");
