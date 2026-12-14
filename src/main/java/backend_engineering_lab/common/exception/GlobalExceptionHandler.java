@@ -5,7 +5,6 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -27,7 +26,6 @@ public class GlobalExceptionHandler {
 		res.setError("Not Found");
 		res.setMessage(ex.getMessage());
 		res.setData(null);
-		res.setTraceId(MDC.get("traceId"));
 
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(res);
 	}
@@ -44,7 +42,6 @@ public class GlobalExceptionHandler {
 		res.setError("Bad Request");
 		res.setMessage(errors);
 		res.setData(null);
-		res.setTraceId(MDC.get("traceId"));
 
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(res);
 	}
@@ -58,7 +55,6 @@ public class GlobalExceptionHandler {
 		res.setError("Internal Server Error");
 		res.setMessage("Đã xảy ra lỗi hệ thống, vui lòng thử lại sau.");
 		res.setData(null);
-		res.setTraceId(MDC.get("traceId"));
 
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(res);
 	}
