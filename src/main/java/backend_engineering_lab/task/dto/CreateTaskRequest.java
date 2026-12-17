@@ -1,17 +1,18 @@
 package backend_engineering_lab.task.dto;
 
+import backend_engineering_lab.task.validation.ValidTaskTitle;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class CreateTaskRequest {
-	@NotBlank(message = "Tiêu đề không được để trống")
-	@Size(min = 3, max = 100, message = "Tiêu đề phải từ 3 đến 100 ký tự")
+
+	@NotBlank(message = "Tiêu đề Task không được để trống")
+	@Size(max = 100, message = "Tiêu đề Task tối đa 100 ký tự")
+	@ValidTaskTitle
 	private String title;
-	
-	@Size(max = 500, message = "Mô tả tối đa 500 ký tự")
+
+	@Size(max = 500, message = "Mô tả Task tối đa 500 ký tự")
 	private String description;
-	
-	private boolean completed = false;
 
 	public String getTitle() {
 		return title;
@@ -28,13 +29,4 @@ public class CreateTaskRequest {
 	public void setDescription(String description) {
 		this.description = description;
 	}
-
-	public boolean isCompleted() {
-		return completed;
-	}
-
-	public void setCompleted(boolean completed) {
-		this.completed = completed;
-	}
-	
 }
