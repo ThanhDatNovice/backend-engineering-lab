@@ -2,6 +2,8 @@ package backend_engineering_lab.task.controller;
 
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import backend_engineering_lab.common.resolver.ClientId;
 import backend_engineering_lab.common.response.RestResponse;
 import backend_engineering_lab.task.dto.CreateTaskRequest;
 import backend_engineering_lab.task.dto.TaskResponse;
@@ -24,6 +27,8 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/tasks")
 public class TaskController {
 
+	private static final Logger log = LoggerFactory.getLogger(TaskController.class);
+
 	private final TaskService taskService;
 
 	public TaskController(TaskService taskService) {
@@ -31,44 +36,23 @@ public class TaskController {
 	}
 
 	@PostMapping
-	public ResponseEntity<RestResponse<TaskResponse>> create(@Valid @RequestBody CreateTaskRequest request) {
+	public ResponseEntity<TaskResponse> create(@Valid @RequestBody CreateTaskRequest request) {
 		TaskResponse saved = taskService.createTask(request);
-
-		RestResponse<TaskResponse> res = new RestResponse<>();
-		res.setStatusCode(HttpStatus.CREATED.value());
-		res.setError(null);
-		res.setMessage("Tạo Task thành công");
-		res.setData(saved);
-
-		return ResponseEntity.status(HttpStatus.CREATED).body(res);
+		return ResponseEntity.status(HttpStatus.CREATED).body(saved);
 	}
 
 	@GetMapping
-	public ResponseEntity<RestResponse<List<TaskResponse>>> getAll() {
-		List<TaskResponse> tasks = taskService.getAllTasks();
-
-		RestResponse<List<TaskResponse>> res = new RestResponse<>();
-		res.setStatusCode(HttpStatus.OK.value());
-		res.setError(null);
-		res.setMessage("Lấy danh sách Task thành công");
-		res.setData(tasks);
-
-		return ResponseEntity.ok(res);
+	public List<TaskResponse> getAll(@ClientId String clientId) {
+		log.info("[TaskController] GET /api/tasks được gọi bởi clientId = {}", clientId);
+		return taskService.getAllTasks();
 	}
 
 	@GetMapping("/{id}")
-	public ResponseEntity<RestResponse<TaskResponse>> getById(@PathVariable Long id) {
-		TaskResponse task = taskService.getTaskById(id);
-
-		RestResponse<TaskResponse> res = new RestResponse<>();
-		res.setStatusCode(HttpStatus.OK.value());
-		res.setError(null);
-		res.setMessage("Lấy thông tin Task thành công");
-		res.setData(task);
-
-		return ResponseEntity.ok(res);
+	public TaskResponse getById(@PathVariable Long id) {
+		return taskService.getTaskById(id);
 	}
 
+	// Giữ nguyên trả RestResponse để test cơ chế chống bọc chồng 2 lớp
 	@PutMapping("/{id}")
 	public ResponseEntity<RestResponse<TaskResponse>> update(@PathVariable Long id,
 			@Valid @RequestBody UpdateTaskRequest request) {
