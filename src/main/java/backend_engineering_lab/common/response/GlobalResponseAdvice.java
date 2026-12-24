@@ -21,7 +21,6 @@ public class GlobalResponseAdvice implements ResponseBodyAdvice<Object> {
 	@Override
 	public boolean supports(MethodParameter returnType,
 			Class<? extends HttpMessageConverter<?>> converterType) {
-		// Bỏ qua nếu Spring chọn StringHttpMessageConverter (tránh lỗi ClassCastException)
 		return !StringHttpMessageConverter.class.isAssignableFrom(converterType);
 	}
 
@@ -38,26 +37,31 @@ public class GlobalResponseAdvice implements ResponseBodyAdvice<Object> {
 			statusCode = servletResponse.getServletResponse().getStatus();
 		}
 
-		// 1. Giữ nguyên nếu body rỗng, 204 No Content, hoặc đang là response lỗi (4xx / 5xx)
+		// 1. Giữ nguyên nếu body rỗng, 204 No Content hoặc đang là response lỗi (4xx / 5xx)
 		if (body == null || statusCode == HttpStatus.NO_CONTENT.value() || statusCode >= 400) {
 			return body;
 		}
 
-		// 2. Chống bọc chồng 2 lớp nếu endpoint/exception handler đã trả sẵn RestResponse
+		// 2. Chống bọc chồng 2 lớp nếu body đã là RestResponse
 		if (body instanceof RestResponse<?>) {
 			log.info("[ResponseBodyAdvice] Body đã là RestResponse -> giữ nguyên");
 			return body;
 		}
 
-		// 3. Tự động bọc kết quả thành công vào RestResponse
+		// 3. Đọc câu message riêng từ @ApiMessage nếu method có khai báo
+		ApiMessage apiMessage = returnType.getMethodAnnotation(ApiMessage.class);
+		String message = (apiMessage != null && !apiMessage.value().isBlank())
+				? apiMessage.value()
+				: "Gọi API thành công";
+
 		RestResponse<Object> res = new RestResponse<>();
 		res.setStatusCode(statusCode);
 		res.setError(null);
-		res.setMessage("Gọi API thành công");
+		res.setMessage(message);
 		res.setData(body);
 
-		log.info("[ResponseBodyAdvice] Tự động bọc {} vào RestResponse (status={})",
-				body.getClass().getSimpleName(), statusCode);
+		log.info("[ResponseBodyAdvice] Tự động bọc {} vào RestResponse (status={}, message='{}')",
+				body.getClass().getSimpleName(), statusCode, message);
 		return res;
 	}
 }
