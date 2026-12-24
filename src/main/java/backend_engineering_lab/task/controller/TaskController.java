@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import backend_engineering_lab.common.resolver.ClientId;
+import backend_engineering_lab.common.response.ApiMessage;
 import backend_engineering_lab.common.response.RestResponse;
 import backend_engineering_lab.task.dto.CreateTaskRequest;
 import backend_engineering_lab.task.dto.TaskResponse;
@@ -36,35 +37,30 @@ public class TaskController {
 	}
 
 	@PostMapping
+	@ApiMessage("Tạo Task thành công")
 	public ResponseEntity<TaskResponse> create(@Valid @RequestBody CreateTaskRequest request) {
 		TaskResponse saved = taskService.createTask(request);
 		return ResponseEntity.status(HttpStatus.CREATED).body(saved);
 	}
 
 	@GetMapping
+	@ApiMessage("Lấy danh sách Task thành công")
 	public List<TaskResponse> getAll(@ClientId String clientId) {
 		log.info("[TaskController] GET /api/tasks được gọi bởi clientId = {}", clientId);
 		return taskService.getAllTasks();
 	}
 
 	@GetMapping("/{id}")
+	@ApiMessage("Lấy thông tin Task thành công")
 	public TaskResponse getById(@PathVariable Long id) {
 		return taskService.getTaskById(id);
 	}
 
-	// Giữ nguyên trả RestResponse để test cơ chế chống bọc chồng 2 lớp
 	@PutMapping("/{id}")
-	public ResponseEntity<RestResponse<TaskResponse>> update(@PathVariable Long id,
+	@ApiMessage("Cập nhật Task thành công")
+	public TaskResponse update(@PathVariable Long id,
 			@Valid @RequestBody UpdateTaskRequest request) {
-		TaskResponse updated = taskService.updateTask(id, request);
-
-		RestResponse<TaskResponse> res = new RestResponse<>();
-		res.setStatusCode(HttpStatus.OK.value());
-		res.setError(null);
-		res.setMessage("Cập nhật Task thành công");
-		res.setData(updated);
-
-		return ResponseEntity.ok(res);
+		return taskService.updateTask(id, request);
 	}
 
 	@DeleteMapping("/{id}")
